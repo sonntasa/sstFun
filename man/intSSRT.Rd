@@ -13,7 +13,7 @@ intSSRT(
   rt = rt,
   replace_slow = TRUE,
   RTmax = 600,
-  mid_run = TRUE
+  mid_run = FALSE
 )
 }
 \arguments{

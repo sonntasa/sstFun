@@ -49,7 +49,7 @@ meanSSRT <- function(
   ErrExc = FALSE,
   RTmin = 100,
   RTmax = 600,
-  mid_run = TRUE
+  mid_run = FALSE
 ) {
   cols <- c(
     participant = rlang::as_name(rlang::enquo(participant)),
@@ -63,22 +63,26 @@ meanSSRT <- function(
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
 
-  bad_cols <- cols[!cols %in% names(dat)]
-  if (length(bad_cols) > 0) {
-    rlang::abort(c(
-      "Column(s) not found in `dat`.",
-      x = paste0("`", names(bad_cols), "` -> `", bad_cols, "`"),
-      i = paste("Available:", paste(names(dat), collapse = ", "))
-    ))
-  }
+  check_cols(dat, cols)
+  # bad_cols <- cols[!cols %in% names(dat)]
+  # if (length(bad_cols) > 0) {
+  #   rlang::abort(c(
+  #     "Column(s) not found in `dat`.",
+  #     x = paste0("`", names(bad_cols), "` -> `", bad_cols, "`"),
+  #     i = paste("Available:", paste(names(dat), collapse = ", "))
+  #   ))
+  # }
 
   by_col <- rlang::as_name(rlang::enquo(participant))
-  dat_mid_run <- mid_run_avg(
-    dat,
-    participant = {{ participant }},
-    trial_type  = {{ trial_type }},
-    ssd         = {{ ssd }}
-  )
+
+  if (mid_run) {
+    dat_mid_run <- mid_run_avg(
+      dat,
+      participant = {{ participant }},
+      trial_type  = {{ trial_type }},
+      ssd         = {{ ssd }}
+    )
+  }
 
   if (RTrep) {
     dat <- dat |> dplyr::mutate(
@@ -117,13 +121,19 @@ meanSSRT <- function(
     ) |>
     dplyr::left_join(dat_mid_run, by = by_col) |>
     dplyr::mutate(
-      SSRT = if (mid_run) meanRT - mid_run_estimate else meanRT - meanSSD
+      SSRT = if (mid_run) meanRT - mid_run_estimate else meanRT - meanSSD,
     ) |>
     dplyr::mutate(
       meanRT  = round(meanRT),
       meanSSD = round(meanSSD),
       SSRT    = round(SSRT)
     )
+
+  if (mid_run) {
+    dplyr::select(meanRT, mid_run_estimate, SSRT)
+  } else {
+    dplyr::select(meanRT, meanSSD, SSRT)
+  }
 }
 
 #' @title Integration Method of computing the SSRT
@@ -149,6 +159,8 @@ meanSSRT <- function(
 #'  Verbruggen et al., 2019)
 #' @param mid_run boolean whether the mid-run average should be used to compute
 #'  the SSD
+#' @param return_full boolean that indicates whether the full array of variables
+#'  should be returned
 #' @return a dataframe containing the id, an estimate of the SSRT,
 #'  nth reaction time, used to compute the SSRT, the mean Stop Signal delay,
 #'  the p(response | signal), the mid-run estimate of the SSD, the number of
@@ -176,7 +188,8 @@ intSSRT <- function(
   rt = rt,
   replace_slow = TRUE,
   RTmax = 600,
-  mid_run = TRUE
+  mid_run = FALSE,
+  return_full = FALSE
 ) {
   cols <- c(
     participant = rlang::as_name(rlang::enquo(participant)),
@@ -189,6 +202,11 @@ intSSRT <- function(
   if (!is.data.frame(dat)) {
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
+
+  if (mid_run) {
+    warning("mid-run estimate is in most cases internally inconsistent with the integration method.")
+  }
+
 
   bad_cols <- cols[!cols %in% names(dat)]
   if (length(bad_cols) > 0) {
@@ -250,6 +268,143 @@ intSSRT <- function(
       meanSSD          = round(meanSSD),
       nGOs             = nGOs,
       nthRT            = round(nthRT),
+      mid_run_estimate = round(mid_run_estimate),
+      SSRT             = round(SSRT)
+    )
+
+
+  return(dat_SSRT)
+}
+
+#' @title Median Method of computing the SSRT
+#'
+#' @description estimates the SSRT using the median go RT and the mid-run
+#'  estimate of the SSD
+#' @importFrom rlang :=
+#' @import dplyr
+#' @import cli
+#' @param dat a dataframe containing id number, rt, accuracy, the conditions
+#'  and stop-signal delays
+#' @param participant Name of the column containing the personal identifier.
+#' @param trial_type the column that reflects the current trial type (stop vs. go)
+#' @param corr boolean that reflects whether the current trial is Correct
+#' @param RTmax maximum RT boundary to determine slow responses
+#' @param ssd Name of the column containing the current stop signal delay
+#' @param rt Reaction times
+#' @param replace_slow boolean that indicates whether slow values should be
+#'  replaced with the slowest correct RT, to correct distribution (see
+#'  Verbruggen et al., 2019)
+#' @param mid_run boolean whether the mid-run average should be used to compute
+#'  the SSD
+#' @param return_full boolean that indicates whether the full array of variables
+#'  should be returned
+#' @return a dataframe containing the id, an estimate of the SSRT,
+#'  nth reaction time, used to compute the SSRT, the mean Stop Signal delay,
+#'  the p(response | signal), the mid-run estimate of the SSD, the number of
+#'  runs that went into the estimation of the SSD and the estimated SSRT.
+#' @examples
+#' set.seed(1)
+#' dat <- data.frame(
+#'   id = 1,
+#'   trial_type = rep(c("go", "stop"), c(60, 20)),
+#'   corr = c(rep(TRUE, 60), rep(c(TRUE, FALSE), 10)),
+#'   ssd = c(rep(NA, 60), rep(c(100, 150, 200, 150), 5)),
+#'   rt = c(round(rnorm(60, 500, 80)), rep(NA, 20))
+#' )
+#' medSSRT(dat,
+#'   participant = id, trial_type = trial_type, corr = corr,
+#'   ssd = ssd, rt = rt, mid_run = FALSE
+#' )
+#' @export
+medSSRT <- function(
+  dat,
+  participant = id,
+  trial_type = trial_type,
+  corr = corr,
+  ssd = ssd,
+  rt = rt,
+  replace_slow = TRUE,
+  RTmax = 600,
+  mid_run = TRUE,
+  return_full = TRUE
+) {
+  cols <- c(
+    participant = rlang::as_name(rlang::enquo(participant)),
+    trial_type  = rlang::as_name(rlang::enquo(trial_type)),
+    corr        = rlang::as_name(rlang::enquo(corr)),
+    ssd         = rlang::as_name(rlang::enquo(ssd)),
+    rt          = rlang::as_name(rlang::enquo(rt))
+  )
+
+  if (!is.data.frame(dat)) {
+    cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
+  }
+
+  if (!mid_run) {
+    warning("mean SSD estimate is internally inconsistent with the median estimation.")
+  }
+
+
+  bad_cols <- cols[!cols %in% names(dat)]
+  if (length(bad_cols) > 0) {
+    rlang::abort(c(
+      "Column(s) not found in `dat`.",
+      x = paste0("`", names(bad_cols), "` -> `", bad_cols, "`"),
+      i = paste("Available:", paste(names(dat), collapse = ", "))
+    ))
+  }
+
+  by_col <- rlang::as_name(rlang::enquo(participant))
+  dat_mid_run <- mid_run_avg(
+    dat,
+    participant = {{ participant }},
+    trial_type  = {{ trial_type }},
+    ssd         = {{ ssd }}
+  )
+
+  if (replace_slow) {
+    dat <- dat |>
+      dplyr::mutate(
+        slow = dplyr::case_when(
+          {{ trial_type }} == "go" & {{ rt }} > RTmax ~ TRUE,
+          {{ trial_type }} == "go" & is.na({{ rt }}) ~ TRUE,
+          TRUE ~ FALSE
+        )
+      ) |>
+      dplyr::group_by({{ participant }}) |>
+      dplyr::mutate(
+        {{ rt }} := dplyr::if_else(
+          condition = slow,
+          true      = max({{ rt }}[!slow & {{ trial_type }} == "go" & {{ corr }}], na.rm = TRUE),
+          false     = {{ rt }}
+        )
+      ) |>
+      dplyr::ungroup()
+  }
+
+  dat_SSRT <- dat |>
+    dplyr::group_by({{ participant }}) |>
+    dplyr::summarise(
+      pResp   = mean(!{{ corr }}[{{ trial_type }} == "stop"], na.rm = TRUE),
+      meanSSD = mean({{ ssd }}[{{ trial_type }} == "stop"], na.rm = TRUE),
+      nGOs    = sum({{ trial_type }} == "go", na.rm = TRUE),
+      medRT   = median({{ rt }}[{{ trial_type }} == "go"]),
+      .groups = "drop"
+    )
+  dat_SSRT <-
+    dplyr::left_join(
+      x  = dat_SSRT,
+      y  = dat_mid_run,
+      by = by_col
+    ) |>
+    dplyr::mutate(
+      SSRT = medRT - mid_run_estimate
+    ) |>
+    dplyr::mutate(
+      pResp            = round(pResp * 100, 2),
+      meanSSD          = round(meanSSD),
+      nGOs             = nGOs,
+      medRT            = round(medRT),
       mid_run_estimate = round(mid_run_estimate),
       SSRT             = round(SSRT)
     )

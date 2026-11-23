@@ -16,7 +16,7 @@ meanSSRT(
   ErrExc = FALSE,
   RTmin = 100,
   RTmax = 600,
-  mid_run = TRUE
+  mid_run = FALSE
 )
 }
 \arguments{
