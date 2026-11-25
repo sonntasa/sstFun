@@ -27,27 +27,25 @@ mid_run_avg <- function(dat,
                         trial_type = trial_type,
                         ssd = ssd,
                         stop_value = "stop",
-                        every_second = TRUE) {
-  cols <- c(
-    participant = rlang::as_name(rlang::enquo(participant)),
-    trial_type  = rlang::as_name(rlang::enquo(trial_type)),
-    ssd         = rlang::as_name(rlang::enquo(ssd))
-  )
-
+                        every_second = TRUE,
+                        return_full = FALSE) {
+  # double check dat, needs to be a data frame
   if (!is.data.frame(dat)) {
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
 
-  bad_cols <- cols[!cols %in% names(dat)]
-  if (length(bad_cols) > 0) {
-    rlang::abort(c(
-      "Column(s) not found in `dat`.",
-      x = paste0("`", names(bad_cols), "` -> `", bad_cols, "`"),
-      i = paste("Available:", paste(names(dat), collapse = ", "))
-    ))
-  }
+  # is every column actually part of dat?
+  check_cols(
+    cols = c(
+      participant = rlang::as_name(rlang::enquo(participant)),
+      trial_type  = rlang::as_name(rlang::enquo(trial_type)),
+      ssd         = rlang::as_name(rlang::enquo(ssd))
+    ),
+    dat = dat
+  )
 
-  return(dat |>
+  # this does the "heavy-lifting"
+  dat <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::filter({{ trial_type }} == stop_value) |>
     dplyr::filter(is.na({{ ssd }} - dplyr::lag({{ ssd }})) | {{ ssd }} != dplyr::lag({{ ssd }})) |>
@@ -70,5 +68,13 @@ mid_run_avg <- function(dat,
     dplyr::summarise(
       mid_run_estimate = mean(run_avg, na.rm = TRUE),
       n_runs = sum(!is.na(run_avg))
-    ))
+    )
+
+  return(
+    if (return_full) {
+      dat
+    } else {
+      dat |> dplyr::select({{ participant }}, mid_run_estimate)
+    }
+  )
 }

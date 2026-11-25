@@ -13,7 +13,8 @@ medSSRT(
   rt = rt,
   replace_slow = TRUE,
   RTmax = 600,
-  mid_run = TRUE
+  mid_run = TRUE,
+  return_full = TRUE
 )
 }
 \arguments{
@@ -38,6 +39,9 @@ Verbruggen et al., 2019)}
 
 \item{mid_run}{boolean whether the mid-run average should be used to compute
 the SSD}
+
+\item{return_full}{boolean that indicates whether the full array of variables
+should be returned}
 }
 \value{
 a dataframe containing the id, an estimate of the SSRT,

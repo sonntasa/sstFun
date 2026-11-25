@@ -10,7 +10,8 @@ mid_run_avg(
   trial_type = trial_type,
   ssd = ssd,
   stop_value = "stop",
-  every_second = TRUE
+  every_second = TRUE,
+  return_full = FALSE
 )
 }
 \arguments{

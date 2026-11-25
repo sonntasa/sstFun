@@ -51,38 +51,29 @@ meanSSRT <- function(
   RTmax = 600,
   mid_run = FALSE
 ) {
-  cols <- c(
-    participant = rlang::as_name(rlang::enquo(participant)),
-    trial_type  = rlang::as_name(rlang::enquo(trial_type)),
-    corr        = rlang::as_name(rlang::enquo(corr)),
-    ssd         = rlang::as_name(rlang::enquo(ssd)),
-    rt          = rlang::as_name(rlang::enquo(rt))
-  )
-
   if (!is.data.frame(dat)) {
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
 
-  check_cols(dat, cols)
-  # bad_cols <- cols[!cols %in% names(dat)]
-  # if (length(bad_cols) > 0) {
-  #   rlang::abort(c(
-  #     "Column(s) not found in `dat`.",
-  #     x = paste0("`", names(bad_cols), "` -> `", bad_cols, "`"),
-  #     i = paste("Available:", paste(names(dat), collapse = ", "))
-  #   ))
-  # }
+  check_cols(
+    cols = c(
+      participant = rlang::as_name(rlang::enquo(participant)),
+      trial_type  = rlang::as_name(rlang::enquo(trial_type)),
+      corr        = rlang::as_name(rlang::enquo(corr)),
+      ssd         = rlang::as_name(rlang::enquo(ssd)),
+      rt          = rlang::as_name(rlang::enquo(rt))
+    ),
+    dat = dat
+  )
 
   by_col <- rlang::as_name(rlang::enquo(participant))
 
-  if (mid_run) {
-    dat_mid_run <- mid_run_avg(
-      dat,
-      participant = {{ participant }},
-      trial_type  = {{ trial_type }},
-      ssd         = {{ ssd }}
-    )
-  }
+  dat_mid_run <- mid_run_avg(
+    dat,
+    participant = {{ participant }},
+    trial_type  = {{ trial_type }},
+    ssd         = {{ ssd }}
+  )
 
   if (RTrep) {
     dat <- dat |> dplyr::mutate(
@@ -109,7 +100,7 @@ meanSSRT <- function(
     dat <- dat |> dplyr::filter({{ trial_type }} == "stop" | {{ corr }})
   }
 
-  dat |>
+  dat <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::summarise(
       meanRT = mean(
@@ -129,11 +120,13 @@ meanSSRT <- function(
       SSRT    = round(SSRT)
     )
 
-  if (mid_run) {
-    dplyr::select(meanRT, mid_run_estimate, SSRT)
-  } else {
-    dplyr::select(meanRT, meanSSD, SSRT)
-  }
+  return(
+    if (mid_run) {
+      dat |> dplyr::select(meanRT, mid_run_estimate, SSRT)
+    } else {
+      dat |> dplyr::select({{ participant }}, SSRT)
+    }
+  )
 }
 
 #' @title Integration Method of computing the SSRT
@@ -191,14 +184,6 @@ intSSRT <- function(
   mid_run = FALSE,
   return_full = FALSE
 ) {
-  cols <- c(
-    participant = rlang::as_name(rlang::enquo(participant)),
-    trial_type  = rlang::as_name(rlang::enquo(trial_type)),
-    corr        = rlang::as_name(rlang::enquo(corr)),
-    ssd         = rlang::as_name(rlang::enquo(ssd)),
-    rt          = rlang::as_name(rlang::enquo(rt))
-  )
-
   if (!is.data.frame(dat)) {
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
@@ -208,14 +193,16 @@ intSSRT <- function(
   }
 
 
-  bad_cols <- cols[!cols %in% names(dat)]
-  if (length(bad_cols) > 0) {
-    rlang::abort(c(
-      "Column(s) not found in `dat`.",
-      x = paste0("`", names(bad_cols), "` -> `", bad_cols, "`"),
-      i = paste("Available:", paste(names(dat), collapse = ", "))
-    ))
-  }
+  check_cols(
+    cols = c(
+      participant = rlang::as_name(rlang::enquo(participant)),
+      trial_type  = rlang::as_name(rlang::enquo(trial_type)),
+      corr        = rlang::as_name(rlang::enquo(corr)),
+      ssd         = rlang::as_name(rlang::enquo(ssd)),
+      rt          = rlang::as_name(rlang::enquo(rt))
+    ),
+    dat = dat
+  )
 
   by_col <- rlang::as_name(rlang::enquo(participant))
   dat_mid_run <- mid_run_avg(
@@ -272,8 +259,17 @@ intSSRT <- function(
       SSRT             = round(SSRT)
     )
 
-
-  return(dat_SSRT)
+  return(
+    if (return_full) {
+      dat_SSRT
+    } else {
+      if (mid_run) {
+        dat_SSRT |> dplyr::select(nthRT, mid_run_estimate, SSRT)
+      } else {
+        dat_SSRT |> dplyr::select({{ participant }}, SSRT)
+      }
+    }
+  )
 }
 
 #' @title Median Method of computing the SSRT
@@ -328,40 +324,40 @@ medSSRT <- function(
   mid_run = TRUE,
   return_full = TRUE
 ) {
-  cols <- c(
-    participant = rlang::as_name(rlang::enquo(participant)),
-    trial_type  = rlang::as_name(rlang::enquo(trial_type)),
-    corr        = rlang::as_name(rlang::enquo(corr)),
-    ssd         = rlang::as_name(rlang::enquo(ssd)),
-    rt          = rlang::as_name(rlang::enquo(rt))
-  )
-
+  # double check dat, needs to be a data frame
   if (!is.data.frame(dat)) {
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
 
+  # warning for improper usage
   if (!mid_run) {
     warning("mean SSD estimate is internally inconsistent with the median estimation.")
   }
 
+  check_cols(
+    cols = c(
+      participant = rlang::as_name(rlang::enquo(participant)),
+      trial_type  = rlang::as_name(rlang::enquo(trial_type)),
+      corr        = rlang::as_name(rlang::enquo(corr)),
+      ssd         = rlang::as_name(rlang::enquo(ssd)),
+      rt          = rlang::as_name(rlang::enquo(rt))
+    ),
+    dat = dat
+  )
 
-  bad_cols <- cols[!cols %in% names(dat)]
-  if (length(bad_cols) > 0) {
-    rlang::abort(c(
-      "Column(s) not found in `dat`.",
-      x = paste0("`", names(bad_cols), "` -> `", bad_cols, "`"),
-      i = paste("Available:", paste(names(dat), collapse = ", "))
-    ))
-  }
 
   by_col <- rlang::as_name(rlang::enquo(participant))
+
+  # calculate the mid_run_avg
   dat_mid_run <- mid_run_avg(
     dat,
     participant = {{ participant }},
     trial_type  = {{ trial_type }},
-    ssd         = {{ ssd }}
+    ssd         = {{ ssd }},
+    return_full = return_full
   )
 
+  # replace slow go trials with the maximal go RT
   if (replace_slow) {
     dat <- dat |>
       dplyr::mutate(
@@ -382,6 +378,7 @@ medSSRT <- function(
       dplyr::ungroup()
   }
 
+  # this does the "heavy-lifting"
   dat_SSRT <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::summarise(
@@ -410,5 +407,11 @@ medSSRT <- function(
     )
 
 
-  return(dat_SSRT)
+  return(
+    if (return_full) {
+      dat_SSRT
+    } else {
+      dat_SSRT |> dplyr::select({{ participant }}, SSRT)
+    }
+  )
 }
