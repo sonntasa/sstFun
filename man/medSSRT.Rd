@@ -14,7 +14,7 @@ medSSRT(
   replace_slow = TRUE,
   RTmax = 600,
   mid_run = TRUE,
-  return_full = TRUE
+  return_full = FALSE
 )
 }
 \arguments{
@@ -44,10 +44,11 @@ the SSD}
 should be returned}
 }
 \value{
-a dataframe containing the id, an estimate of the SSRT,
-nth reaction time, used to compute the SSRT, the mean Stop Signal delay,
-the p(response | signal), the mid-run estimate of the SSD, the number of
-runs that went into the estimation of the SSD and the estimated SSRT.
+a dataframe containing the id, an estimate of the SSRT. If
+return_full is set: nth reaction time, used to compute the SSRT, the mean
+Stop Signal delay, the p(response | signal), the mid-run estimate of the
+SSD, the number of runs that went into the estimation of the SSD and
+the estimated SSRT.
 }
 \description{
 estimates the SSRT using the median go RT and the mid-run

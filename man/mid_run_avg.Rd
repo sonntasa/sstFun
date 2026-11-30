@@ -28,7 +28,9 @@ mid_run_avg(
 \item{every_second}{boolean use every second run or use all (full) runs}
 }
 \value{
-a dataframe containing an estimate of the SSD and the number of runs
+returns a mid-run estimate (of the SSD) for each participant. If
+return_full is set: a dataframe containing an estimate of the SSD and the
+number of runs
 used to calculate the SSD
 }
 \description{

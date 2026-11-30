@@ -16,7 +16,8 @@ meanSSRT(
   ErrExc = FALSE,
   RTmin = 100,
   RTmax = 600,
-  mid_run = FALSE
+  mid_run = FALSE,
+  return_full = FALSE
 )
 }
 \arguments{
@@ -45,11 +46,11 @@ analysis}
 
 \item{mid_run}{logical; if \code{TRUE}, the mid-run SSD estimate is subtracted
 from the mean go RT, otherwise the mean SSD. The mid-run estimate is
-returned either way.}
+returned only if used.}
 }
 \value{
-a dataframe with one row per participant: \code{meanRT}, \code{meanSSD},
-\code{mid_run_estimate}, \code{n_runs} and \code{SSRT}.
+a dataframe with one row per participant: \code{meanRT} and \code{SSRT}. If
+return_full is set, the full data frame is returned.
 }
 \description{
 Estimates the SSRT with the mean method: mean go RT minus the
