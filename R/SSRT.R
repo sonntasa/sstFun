@@ -402,7 +402,7 @@ medSSRT <- function(
       pResp   = mean(!{{ corr }}[{{ trial_type }} == "stop"], na.rm = TRUE),
       meanSSD = mean({{ ssd }}[{{ trial_type }} == "stop"], na.rm = TRUE),
       nGOs    = sum({{ trial_type }} == "go", na.rm = TRUE),
-      medRT   = median({{ rt }}[{{ trial_type }} == "go"]),
+      medRT   = stats::median({{ rt }}[{{ trial_type }} == "go"]),
       .groups = "drop"
     )
   dat_SSRT <-
