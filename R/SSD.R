@@ -11,7 +11,10 @@
 #' @param ssd Name of the column containing the current stop signal delay
 #' @param stop_value prevents silent failing, coding of stop trials
 #' @param every_second boolean use every second run or use all (full) runs
-#' @return a dataframe containing an estimate of the SSD and the number of runs
+#' @param every_second boolean use every second run or use all (full) runs
+#' @return returns a mid-run estimate (of the SSD) for each participant. If
+#'  return_full is set: a dataframe containing an estimate of the SSD and the
+#'  number of runs
 #' used to calculate the SSD
 #' @examples
 #' dat <- data.frame(

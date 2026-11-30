@@ -20,9 +20,9 @@
 #' @param RTmin,RTmax bounds of the RT window used when `RTexc = TRUE`.
 #' @param mid_run logical; if `TRUE`, the mid-run SSD estimate is subtracted
 #'  from the mean go RT, otherwise the mean SSD. The mid-run estimate is
-#'  returned either way.
-#' @return a dataframe with one row per participant: `meanRT`, `meanSSD`,
-#'  `mid_run_estimate`, `n_runs` and `SSRT`.
+#'  returned only if used.
+#' @return a dataframe with one row per participant: `meanRT` and `SSRT`. If
+#'  return_full is set, the full data frame is returned.
 #' @examples
 #' set.seed(1)
 #' dat <- data.frame(
@@ -49,7 +49,8 @@ meanSSRT <- function(
   ErrExc = FALSE,
   RTmin = 100,
   RTmax = 600,
-  mid_run = FALSE
+  mid_run = FALSE,
+  return_full = FALSE,
 ) {
   if (!is.data.frame(dat)) {
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
@@ -128,8 +129,8 @@ meanSSRT <- function(
     )
 
   return(
-    if (mid_run) {
-      dat |> dplyr::select(meanRT, mid_run_estimate, SSRT)
+    if (return_full) {
+      dat
     } else {
       dat |> dplyr::select({{ participant }}, SSRT)
     }
@@ -161,10 +162,11 @@ meanSSRT <- function(
 #'  the SSD
 #' @param return_full boolean that indicates whether the full array of variables
 #'  should be returned
-#' @return a dataframe containing the id, an estimate of the SSRT,
-#'  nth reaction time, used to compute the SSRT, the mean Stop Signal delay,
-#'  the p(response | signal), the mid-run estimate of the SSD, the number of
-#'  runs that went into the estimation of the SSD and the estimated SSRT.
+#' @return a dataframe containing the id and an estimate of the SSRT. If
+#'  return_full is set:  nth reaction time, used to compute the SSRT, the mean
+#'  Stop Signal delay, the p(response | signal), (the mid-run estimate of the
+#'  SSD, the number of runs that went into the estimation of the SSD) and the
+#'  estimated SSRT.
 #' @examples
 #' set.seed(1)
 #' dat <- data.frame(
@@ -307,10 +309,11 @@ intSSRT <- function(
 #'  the SSD
 #' @param return_full boolean that indicates whether the full array of variables
 #'  should be returned
-#' @return a dataframe containing the id, an estimate of the SSRT,
-#'  nth reaction time, used to compute the SSRT, the mean Stop Signal delay,
-#'  the p(response | signal), the mid-run estimate of the SSD, the number of
-#'  runs that went into the estimation of the SSD and the estimated SSRT.
+#' @return a dataframe containing the id, an estimate of the SSRT. If
+#'  return_full is set: nth reaction time, used to compute the SSRT, the mean
+#'  Stop Signal delay, the p(response | signal), the mid-run estimate of the
+#'  SSD, the number of runs that went into the estimation of the SSD and
+#'  the estimated SSRT.
 #' @examples
 #' set.seed(1)
 #' dat <- data.frame(
@@ -335,7 +338,7 @@ medSSRT <- function(
   replace_slow = TRUE,
   RTmax = 600,
   mid_run = TRUE,
-  return_full = TRUE
+  return_full = FALSE
 ) {
   # double check dat, needs to be a data frame
   if (!is.data.frame(dat)) {
@@ -419,7 +422,6 @@ medSSRT <- function(
       mid_run_estimate = round(mid_run_estimate),
       SSRT             = round(SSRT)
     )
-
 
   return(
     if (return_full) {
