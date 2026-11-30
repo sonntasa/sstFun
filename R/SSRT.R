@@ -50,7 +50,7 @@ meanSSRT <- function(
   RTmin = 100,
   RTmax = 600,
   mid_run = FALSE,
-  return_full = FALSE,
+  return_full = FALSE
 ) {
   if (!is.data.frame(dat)) {
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
