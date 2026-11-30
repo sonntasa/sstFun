@@ -21,6 +21,7 @@
 #' @param mid_run logical; if `TRUE`, the mid-run SSD estimate is subtracted
 #'  from the mean go RT, otherwise the mean SSD. The mid-run estimate is
 #'  returned only if used.
+#' @param return_full logical; if `TRUE` the full data set is returned
 #' @return a dataframe with one row per participant: `meanRT` and `SSRT`. If
 #'  return_full is set, the full data frame is returned.
 #' @examples

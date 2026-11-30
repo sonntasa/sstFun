@@ -26,6 +26,8 @@ mid_run_avg(
 \item{stop_value}{prevents silent failing, coding of stop trials}
 
 \item{every_second}{boolean use every second run or use all (full) runs}
+
+\item{return_full}{boolean if TRUE, the full data set is returned.}
 }
 \value{
 returns a mid-run estimate (of the SSD) for each participant. If

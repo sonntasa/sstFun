@@ -47,6 +47,8 @@ analysis}
 \item{mid_run}{logical; if \code{TRUE}, the mid-run SSD estimate is subtracted
 from the mean go RT, otherwise the mean SSD. The mid-run estimate is
 returned only if used.}
+
+\item{return_full}{logical; if \code{TRUE} the full data set is returned}
 }
 \value{
 a dataframe with one row per participant: \code{meanRT} and \code{SSRT}. If
