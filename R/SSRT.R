@@ -55,6 +55,7 @@ meanSSRT <- function(
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
 
+  # check that columns do exist
   check_cols(
     cols = c(
       participant = rlang::as_name(rlang::enquo(participant)),
@@ -66,8 +67,10 @@ meanSSRT <- function(
     dat = dat
   )
 
+  # column to rule them all, column to find them, bring them all and in the darkness bind them
   by_col <- rlang::as_name(rlang::enquo(participant))
 
+  # mid-run avg
   dat_mid_run <- mid_run_avg(
     dat,
     participant = {{ participant }},
@@ -75,6 +78,7 @@ meanSSRT <- function(
     ssd         = {{ ssd }}
   )
 
+  # replace omissions
   if (RTrep) {
     dat <- dat |> dplyr::mutate(
       {{ rt }} := dplyr::if_else(
@@ -85,6 +89,7 @@ meanSSRT <- function(
     )
   }
 
+  # handle exclusions (exclude out of bounds)
   if (RTexc) {
     dat <- dat |> dplyr::mutate(
       {{ rt }} := dplyr::case_when(
@@ -96,10 +101,12 @@ meanSSRT <- function(
     )
   }
 
+  # exclude errors
   if (ErrExc) {
     dat <- dat |> dplyr::filter({{ trial_type }} == "stop" | {{ corr }})
   }
 
+  # heavy lifting
   dat <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::summarise(
@@ -188,11 +195,12 @@ intSSRT <- function(
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
 
+  # warning for improper usage
   if (mid_run) {
     warning("mid-run estimate is in most cases internally inconsistent with the integration method.")
   }
 
-
+  # check that necessary columns exist in data
   check_cols(
     cols = c(
       participant = rlang::as_name(rlang::enquo(participant)),
@@ -204,7 +212,10 @@ intSSRT <- function(
     dat = dat
   )
 
+  # column to bind by in the darkness
   by_col <- rlang::as_name(rlang::enquo(participant))
+
+  # estimating mid-run average
   dat_mid_run <- mid_run_avg(
     dat,
     participant = {{ participant }},
@@ -212,6 +223,7 @@ intSSRT <- function(
     ssd         = {{ ssd }}
   )
 
+  # if wanted, replacing slow trials
   if (replace_slow) {
     dat <- dat |>
       dplyr::mutate(
@@ -232,6 +244,7 @@ intSSRT <- function(
       dplyr::ungroup()
   }
 
+  # heavy lifting
   dat_SSRT <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::summarise(
@@ -334,6 +347,7 @@ medSSRT <- function(
     warning("mean SSD estimate is internally inconsistent with the median estimation.")
   }
 
+  # check that needed columns exist
   check_cols(
     cols = c(
       participant = rlang::as_name(rlang::enquo(participant)),
@@ -345,7 +359,7 @@ medSSRT <- function(
     dat = dat
   )
 
-
+  # id column name to bind by later
   by_col <- rlang::as_name(rlang::enquo(participant))
 
   # calculate the mid_run_avg
