@@ -57,6 +57,11 @@ meanSSRT <- function(
     cli::cli_abort("{.arg dat} must be a data frame, not {.cls {class(dat)}}.")
   }
 
+  # warning for improper usage
+  if (mid_run) {
+    warning("mid-run estimate is in most cases internally inconsistent with the mean method.")
+  }
+
   # check that columns do exist
   check_cols(
     cols = c(
