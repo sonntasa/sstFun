@@ -59,7 +59,13 @@ meanSSRT <- function(
 
   # warning for improper usage
   if (mid_run) {
-    warning("mid-run estimate is in most cases internally inconsistent with the mean method.")
+    cli::cli_warn(
+      paste(
+        "You are combining the mid-run SSD estimate with an estimator",
+        "that conventionally uses the mean SSD.",
+        "This combination is provided for methodological comparison."
+      )
+    )
   }
 
   # check that columns do exist
@@ -73,6 +79,22 @@ meanSSRT <- function(
     ),
     dat = dat
   )
+
+  # check logical columns
+  check_logical(RTexc, "RTexc")
+  check_logical(RTrep, "RTrep")
+  check_logical(ErrExc, "ErrExc")
+  check_logical(mid_run, "mid_run")
+  check_logical(return_full, "return_full")
+
+  # other type checks
+  if (!is.numeric(RTmin) || !is.numeric(RTmax)) {
+    cli::cli_abort("RTmin and RTmax need to be numeric")
+  } else if (RTmin >= RTmax) {
+    cli::cli_abort("RTmin needs to be larger than RTmax")
+  } else if (RTmin >= 300 || RTmax <= 500) {
+    cli::cli_warn("RT lims are extreme, consider using defaults.")
+  }
 
   # column to rule them all, column to find them, bring them all and in the darkness bind them
   by_col <- rlang::as_name(rlang::enquo(participant))
@@ -205,7 +227,13 @@ intSSRT <- function(
 
   # warning for improper usage
   if (mid_run) {
-    warning("mid-run estimate is in most cases internally inconsistent with the integration method.")
+    cli::cli_warn(
+      paste(
+        "You are combining the mid-run SSD estimate with an estimator",
+        "that conventionally uses the mean SSD.",
+        "This combination is provided for methodological comparison."
+      )
+    )
   }
 
   # check that necessary columns exist in data
@@ -219,6 +247,18 @@ intSSRT <- function(
     ),
     dat = dat
   )
+
+  # check logical columns
+  check_logical(replace_slow, "replace_slow")
+  check_logical(mid_run, "mid_run")
+  check_logical(return_full, "return_full")
+
+  # check rt lims
+  if (!is.numeric(RTmax)) {
+    cli::cli_abort("RTmax needs to be numeric")
+  } else if (RTmax <= 500) {
+    cli::cli_warn("RTmax seems to be extreme, consider using defaults")
+  }
 
   # column to bind by in the darkness
   by_col <- rlang::as_name(rlang::enquo(participant))
@@ -284,11 +324,7 @@ intSSRT <- function(
     if (return_full) {
       dat_SSRT
     } else {
-      if (mid_run) {
-        dat_SSRT |> dplyr::select(nthRT, mid_run_estimate, SSRT)
-      } else {
-        dat_SSRT |> dplyr::select({{ participant }}, SSRT)
-      }
+      dat_SSRT |> dplyr::select({{ participant }}, SSRT)
     }
   )
 }
@@ -353,7 +389,13 @@ medSSRT <- function(
 
   # warning for improper usage
   if (!mid_run) {
-    warning("mean SSD estimate is internally inconsistent with the median estimation.")
+    cli::cli_warn(
+      paste(
+        "You are combining the mean SSD estimate with an estimator",
+        "that conventionally uses the mid-run SSD.",
+        "This combination is provided for methodological comparison."
+      )
+    )
   }
 
   # check that needed columns exist
@@ -367,6 +409,18 @@ medSSRT <- function(
     ),
     dat = dat
   )
+
+  # check logical columns
+  check_logical(replace_slow, "replace_slow")
+  check_logical(mid_run, "mid_run")
+  check_logical(return_full, "return_full")
+
+  # check rt lims
+  if (!is.numeric(RTmax)) {
+    cli::cli_abort("RTmax needs to be numeric")
+  } else if (RTmax <= 500) {
+    cli::cli_warn("RTmax seems to be extreme, consider using defaults")
+  }
 
   # id column name to bind by later
   by_col <- rlang::as_name(rlang::enquo(participant))
@@ -418,7 +472,7 @@ medSSRT <- function(
       by = by_col
     ) |>
     dplyr::mutate(
-      SSRT = medRT - mid_run_estimate
+      SSRT = if (mid_run) medRT - mid_run_estimate else medRT - meanSSD
     ) |>
     dplyr::mutate(
       pResp            = round(pResp * 100, 2),

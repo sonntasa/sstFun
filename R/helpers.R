@@ -26,10 +26,38 @@
 check_cols <- function(cols, dat) {
   bad_cols <- cols[!cols %in% names(dat)]
   if (length(bad_cols) > 0) {
-    rlang::abort(c(
-      "Column(s) not found in `dat`.",
-      x = paste0("`", names(bad_cols), "` -> `", bad_cols, "`"),
-      i = paste("Available:", paste(names(dat), collapse = ", "))
+    cli::cli_abort(c(
+      "Column(s) not found in {.arg dat}.",
+      "x" = paste0(
+        "{.arg", names(bad_cols), "} maps to missing column {.val ",
+        bad_cols, "}."
+      ),
+      "i" = paste("Available columns:", paste(names(dat), collapse = ", "))
     ))
   }
+  invisible(NULL)
+}
+
+#' Check that an argument is a single logical value
+#'
+#' @description Internal helper that verifies that a supplied argument is
+#'  a single, non-missing logical value (`TRUE` or `FALSE`). If the argument
+#'  does not meet these requirements, it aborts with an informative error
+#'  message identifying the argument.
+#'
+#' @param x The value to check.
+#' @param arg A character string giving the name of the argument being checked.
+#'
+#' @return `NULL`, invisibly, if the value is valid. Otherwise, the function
+#'  aborts via [cli::cli_abort()] and does not return.
+#'
+#' @keywords internal
+#' @noRd
+check_logical <- function(x, arg) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be TRUE or FALSE."
+    )
+  }
+  invisible(NULL)
 }
