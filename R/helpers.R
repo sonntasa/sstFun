@@ -12,7 +12,7 @@
 #' @param dat a data frame whose column names are checked against `cols`.
 #'
 #' @return `NULL`, invisibly, if all columns are present. Otherwise the
-#'  function aborts via [rlang::abort()] and does not return.
+#'  function aborts via [cli::cli_abort()] and does not return.
 #'
 #' @examples
 #' dat <- data.frame(id = 1, rt = 500)
@@ -133,14 +133,14 @@ check_trial_labels <- function(dat,
   invisible(NULL)
 }
 
-#' Check the internaly consistency of SSD and SSRT estimation method
+#' Check the internal consistency of SSD and SSRT estimation method
 #'
 #' @description Internal helper that verifies that the chosen SSD estimate is
 #'  internally consistent with the chosen estimation method. If the estimators
 #'  do not meet these requirements, it gives an informative warning
 #'  message identifying the issue.
 #'
-#' @param mid_run logical indicating whether the mid-run estimtate is used
+#' @param mid_run logical indicating whether the mid-run estimate is used
 #' @param convention string that holds the convention
 #' @param call The caller env to pass along to the informative error message
 #'
@@ -200,13 +200,14 @@ replace_slow_go <- function(dat,
                             corr,
                             rt,
                             rt_max,
+                            go_label,
                             call = rlang::caller_env()) {
   dat <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::mutate(
-      .slow = {{ trial_type }} == "go" & ({{ rt }} > .env$rt_max | is.na({{ rt }})),
+      .slow = {{ trial_type }} == go_label & ({{ rt }} > .env$rt_max | is.na({{ rt }})),
       .ref = suppressWarnings(
-        max({{ rt }}[!.data$.slow & {{ trial_type }} == "go" & {{ corr }}], na.rm = TRUE)
+        max({{ rt }}[!.data$.slow & {{ trial_type }} == go_label & {{ corr }}], na.rm = TRUE)
       ),
       .ref = dplyr::if_else(is.infinite(.data$.ref), NA_real_, .data$.ref),
       {{ rt }} := dplyr::if_else(.data$.slow, .data$.ref, {{ rt }})

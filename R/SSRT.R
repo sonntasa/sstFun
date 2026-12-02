@@ -77,7 +77,7 @@ meanSSRT <- function(
   check_rt_lims(rt_max)
 
   # check the trial_type levels
-  check_trial_labels(dat, trial_type, trial_labels)
+  check_trial_labels(dat, {{ trial_type }}, trial_labels)
 
   # warning for improper usage
   warn_mid_run(mid_run, convention = "mean")
@@ -90,7 +90,8 @@ meanSSRT <- function(
       {{ trial_type }},
       {{ corr }},
       {{ rt }},
-      rt_max
+      rt_max,
+      trial_labels[["go"]]
     )
   }
 
@@ -102,12 +103,14 @@ meanSSRT <- function(
     dat,
     participant = {{ participant }},
     trial_type  = {{ trial_type }},
-    ssd         = {{ ssd }}
+    ssd         = {{ ssd }},
+    stop_value  = trial_labels[["stop"]],
+    return_full = return_full
   )
 
   # exclude errors
   if (err_exc) {
-    dat <- dat |> dplyr::filter({{ trial_type }} == "stop" | {{ corr }})
+    dat <- dat |> dplyr::filter({{ trial_type }} == .env$trial_labels[["stop"]] | {{ corr }})
   }
 
   # heavy lifting
@@ -115,10 +118,10 @@ meanSSRT <- function(
     dplyr::group_by({{ participant }}) |>
     dplyr::summarise(
       mean_rt = mean(
-        {{ rt }}[{{ trial_type }} == "go"],
+        {{ rt }}[{{ trial_type }} == .env$trial_labels[["go"]]],
         na.rm = TRUE
       ),
-      mean_ssd = mean({{ ssd }}[{{ trial_type }} == "stop"], na.rm = TRUE),
+      mean_ssd = mean({{ ssd }}[{{ trial_type }} == .env$trial_labels[["stop"]]], na.rm = TRUE),
       .groups = "drop"
     ) |>
     dplyr::left_join(dat_mid_run, by = by_col) |>
@@ -222,6 +225,9 @@ intSSRT <- function(
   # check rt lims
   check_rt_lims(rt_max)
 
+  # check the trial_type levels
+  check_trial_labels(dat, {{ trial_type }}, trial_labels)
+
   # warning for improper usage
   warn_mid_run(mid_run, convention = "mean")
 
@@ -236,7 +242,8 @@ intSSRT <- function(
       {{ trial_type }},
       {{ corr }},
       {{ rt }},
-      rt_max
+      rt_max,
+      trial_labels[["go"]]
     )
   } else {
     cli::cli_warn(
@@ -248,22 +255,24 @@ intSSRT <- function(
     )
   }
 
-  # estimating mid-run average
+  # mid-run avg
   dat_mid_run <- mid_run_avg(
     dat,
     participant = {{ participant }},
     trial_type  = {{ trial_type }},
-    ssd         = {{ ssd }}
+    ssd         = {{ ssd }},
+    stop_value  = trial_labels[["stop"]],
+    return_full = return_full
   )
 
   # heavy lifting
   dat_ssrt <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::summarise(
-      p_resp = mean(!{{ corr }}[{{ trial_type }} == "stop"], na.rm = TRUE),
-      mean_ssd = mean({{ ssd }}[{{ trial_type }} == "stop"], na.rm = TRUE),
-      n_go_rt = sum(!is.na({{ rt }}[{{ trial_type }} == "go"])),
-      nth_rt = sort({{ rt }}[{{ trial_type }} == "go"])[max(1L, round(p_resp * n_go_rt))],
+      p_resp = mean(!{{ corr }}[{{ trial_type }} == .env$trial_type[["stop"]]], na.rm = TRUE),
+      mean_ssd = mean({{ ssd }}[{{ trial_type }} == .env$trial_type[["stop"]]], na.rm = TRUE),
+      n_go_rt = sum(!is.na({{ rt }}[{{ trial_type }} == .env$trial_type[["go"]]])),
+      nth_rt = sort({{ rt }}[{{ trial_type }} == .env$trial_type[["go"]]])[max(1L, round(p_resp * n_go_rt))],
       .groups = "drop"
     )
   dat_ssrt <-
@@ -373,6 +382,9 @@ medSSRT <- function(
   # check rt lims
   check_rt_lims(rt_max)
 
+  # check the trial_type levels
+  check_trial_labels(dat, {{ trial_type }}, trial_labels)
+
   # warning for improper usage
   warn_mid_run(mid_run, convention = "mid-run")
 
@@ -387,7 +399,8 @@ medSSRT <- function(
       {{ trial_type }},
       {{ corr }},
       {{ rt }},
-      rt_max
+      rt_max,
+      trial_labels[["go"]]
     )
   } else {
     cli::cli_warn(
@@ -399,12 +412,13 @@ medSSRT <- function(
     )
   }
 
-  # calculate the mid_run_avg
+  # mid-run avg
   dat_mid_run <- mid_run_avg(
     dat,
     participant = {{ participant }},
     trial_type  = {{ trial_type }},
     ssd         = {{ ssd }},
+    stop_value  = trial_labels[["stop"]],
     return_full = return_full
   )
 
@@ -412,10 +426,10 @@ medSSRT <- function(
   dat_ssrt <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::summarise(
-      p_resp = mean(!{{ corr }}[{{ trial_type }} == "stop"], na.rm = TRUE),
-      mean_ssd = mean({{ ssd }}[{{ trial_type }} == "stop"], na.rm = TRUE),
-      n_go_rt = sum(!is.na({{ rt }}[{{ trial_type }} == "go"])),
-      med_rt = stats::median({{ rt }}[{{ trial_type }} == "go"], na.rm = TRUE),
+      p_resp = mean(!{{ corr }}[{{ trial_type }} == .env$trial_labels[["stop"]]], na.rm = TRUE),
+      mean_ssd = mean({{ ssd }}[{{ trial_type }} == .env$trial_labels[["stop"]]], na.rm = TRUE),
+      n_go_rt = sum(!is.na({{ rt }}[{{ trial_type }} == .env$trial_labels[["go"]]])),
+      med_rt = stats::median({{ rt }}[{{ trial_type }} == .env$trial_labels[["go"]]], na.rm = TRUE),
       .groups = "drop"
     )
   dat_ssrt <-
