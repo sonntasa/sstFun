@@ -11,13 +11,12 @@ meanSSRT(
   corr = corr,
   ssd = ssd,
   rt = rt,
-  RTexc = FALSE,
-  RTrep = FALSE,
-  ErrExc = FALSE,
-  RTmin = 100,
-  RTmax = 600,
+  rt_max = 600,
+  replace_slow = TRUE,
+  err_exc = FALSE,
   mid_run = FALSE,
-  return_full = FALSE
+  return_full = FALSE,
+  trial_labels = c(stop = "stop", go = "go")
 )
 }
 \arguments{
@@ -27,31 +26,30 @@ meanSSRT(
 
 \item{trial_type}{column containing the trial type ("go" vs. "stop").}
 
-\item{corr}{logical column, \code{TRUE} if the trial was correct.}
+\item{corr}{logical column, TRUE if the trial was correct.}
 
 \item{ssd}{column containing the stop-signal delay.}
 
 \item{rt}{column containing the reaction times.}
 
-\item{RTexc}{logical; if \code{TRUE}, go trials with RTs outside
-\verb{[RTmin, RTmax]} are excluded from the mean go RT.}
+\item{rt_max}{maximal bound of the RT window.}
 
-\item{RTrep}{logical; if \code{TRUE}, go-omissions are replaced with the
-RTmax value.}
+\item{replace_slow}{boolean that indicates whether slow values should be
+replaced with the slowest correct RT, to correct distribution (see
+Verbruggen et al., 2019)}
 
-\item{ErrExc}{logical; if \code{TRUE}, incorrect trials are excluded from the
+\item{err_exc}{logical; if TRUE, incorrect trials are excluded from the
 analysis}
 
-\item{RTmin, RTmax}{bounds of the RT window used when \code{RTexc = TRUE}.}
+\item{mid_run}{logical; if TRUE, the mid-run SSD estimate is subtracted
+from the mean go RT, otherwise the mean SSD.}
 
-\item{mid_run}{logical; if \code{TRUE}, the mid-run SSD estimate is subtracted
-from the mean go RT, otherwise the mean SSD. The mid-run estimate is
-returned only if used.}
+\item{return_full}{logical; if TRUE the full data set is returned}
 
-\item{return_full}{logical; if \code{TRUE} the full data set is returned}
+\item{trial_labels}{labels for go and stop trials}
 }
 \value{
-a dataframe with one row per participant: \code{meanRT} and \code{SSRT}. If
+a dataframe with one row per participant: \code{mean_rt} and \code{SSRT}. If
 return_full is set, the full data frame is returned.
 }
 \description{

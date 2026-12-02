@@ -50,7 +50,7 @@ mid_run_avg <- function(dat,
   # this does the "heavy-lifting"
   dat <- dat |>
     dplyr::group_by({{ participant }}) |>
-    dplyr::filter({{ trial_type }} == stop_value) |>
+    dplyr::filter({{ trial_type }} == .env$stop_value) |>
     dplyr::filter(is.na({{ ssd }} - dplyr::lag({{ ssd }})) | {{ ssd }} != dplyr::lag({{ ssd }})) |>
     dplyr::mutate(
       step_in = {{ ssd }} - dplyr::lag({{ ssd }}),
@@ -65,7 +65,7 @@ mid_run_avg <- function(dat,
     dplyr::filter(extrema != "other") |>
     dplyr::mutate(
       run_id  = dplyr::row_number(),
-      use_run = if (every_second) run_id %% 2 == 0 else extrema != "start",
+      use_run = if (.env$every_second) run_id %% 2 == 0 else extrema != "start",
       run_avg = dplyr::if_else(use_run, ({{ ssd }} + dplyr::lead({{ ssd }})) / 2, NA_real_)
     ) |>
     dplyr::summarise(

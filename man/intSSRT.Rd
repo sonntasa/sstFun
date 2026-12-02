@@ -12,9 +12,10 @@ intSSRT(
   ssd = ssd,
   rt = rt,
   replace_slow = TRUE,
-  RTmax = 600,
+  rt_max = 600,
   mid_run = FALSE,
-  return_full = FALSE
+  return_full = FALSE,
+  trial_labels = c(stop = "stop", go = "go")
 )
 }
 \arguments{
@@ -35,13 +36,15 @@ and stop-signal delays}
 replaced with the slowest correct RT, to correct distribution (see
 Verbruggen et al., 2019)}
 
-\item{RTmax}{maximum RT boundary to determine slow responses}
+\item{rt_max}{maximum RT boundary to determine slow responses}
 
 \item{mid_run}{boolean whether the mid-run average should be used to compute
 the SSD}
 
 \item{return_full}{boolean that indicates whether the full array of variables
 should be returned}
+
+\item{trial_labels}{labels for go and stop trials}
 }
 \value{
 a dataframe containing the id and an estimate of the SSRT. If
