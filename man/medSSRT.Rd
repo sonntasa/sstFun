@@ -19,32 +19,39 @@ medSSRT(
 )
 }
 \arguments{
-\item{dat}{a dataframe containing id number, rt, accuracy, the conditions
-and stop-signal delays}
+\item{dat}{a dataframe with one row per trial, containing id, trial_type, a
+correct code, the SSD per trial and the RT.}
 
-\item{participant}{Name of the column containing the personal identifier.}
+\item{participant}{column containing the personal identifier.}
 
-\item{trial_type}{the column that reflects the current trial type (stop vs. go)}
+\item{trial_type}{column containing the trial type ("go" vs. "stop").}
 
-\item{corr}{boolean that reflects whether the current trial is Correct}
+\item{corr}{boolean that reflects whether the current trial is Correct
+(e.g. whether they correctly responded to go trials and omitted responses
+on stop trials.)}
 
-\item{ssd}{Name of the column containing the current stop signal delay}
+\item{ssd}{column containing the SSD.}
 
-\item{rt}{Reaction times}
+\item{rt}{column containing the reaction times.}
 
-\item{replace_slow}{boolean that indicates whether slow values should be
-replaced with the slowest correct RT, to correct distribution (see
-Verbruggen et al., 2019)}
+\item{replace_slow}{logical; if \code{TRUE}, go omissions and go RTs slower than
+\code{rt_max} are replaced by the participant's slowest correct go RT that is not
+slow, as recommended by Verbruggen et al. (2019). If \code{FALSE}, omissions are
+excluded from the go RT distribution and a warning is raised.}
 
-\item{rt_max}{maximum RT boundary to determine slow responses}
+\item{rt_max}{a single number (in ms). Go RTs slower than this value count
+as slow and are replaced when \code{replace_slow = TRUE}. It has no effect
+otherwise. The default is an absolute cutoff, so adjust it for populations
+with slower responses.}
 
-\item{mid_run}{boolean whether the mid-run average should be used to compute
-the SSD}
+\item{mid_run}{logical; if TRUE, the mid-run SSD estimate is used to
+estimate the SSRT, otherwise the mean SSD.}
 
-\item{return_full}{boolean that indicates whether the full array of variables
-should be returned}
+\item{return_full}{logical; if TRUE, the full data set is returned
+(e.g. for diagnostic purposes). Otherwise only participant id and SSRT are
+returned.}
 
-\item{trial_labels}{labels for go and stop trials}
+\item{trial_labels}{named character vector with elements go and stop}
 }
 \value{
 a dataframe containing the id, an estimate of the SSRT. If

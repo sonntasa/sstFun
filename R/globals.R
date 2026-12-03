@@ -1,4 +1,5 @@
 #' @importFrom utils globalVariables
+NULL
 
 globalVariables(c(
   "ssrt", "extrema", "id", "mean_rt", "mean_ssd", "mid_run_estimate",

@@ -9,7 +9,7 @@
 #' @param participant Name of the column containing the participant identifier.
 #' @param trial_type the column that reflects the current trial type (stop vs. go)
 #' @param ssd Name of the column containing the current stop signal delay
-#' @param stop_value prevents silent failing, coding of stop trials
+#' @param trial_labels prevents silent failing, coding of stop and go trials
 #' @param every_second boolean use every second run or use all (full) runs
 #' @param return_full boolean if TRUE, the full data set is returned.
 #' @return returns a mid-run estimate (of the SSD) for each participant. If
@@ -19,8 +19,8 @@
 #' @examples
 #' dat <- data.frame(
 #'   id = 1,
-#'   trial_type = "stop",
-#'   ssd = rep(c(100, 150, 200, 150, 100), 10)
+#'   trial_type = rep(c(rep("stop", 5), "go"), 10)
+#'   ssd = rep(c(100, 150, 200, 150, 100, 100), 10)
 #' )
 #' mid_run_avg(dat, participant = id, trial_type = trial_type, ssd = ssd)
 #' mid_run_avg(dat, participant = id, trial_type = trial_type, ssd = ssd, every_second = FALSE)
@@ -29,7 +29,7 @@ mid_run_avg <- function(dat,
                         participant = id,
                         trial_type = trial_type,
                         ssd = ssd,
-                        stop_value = "stop",
+                        trial_labels = c("stop" = "stop", "go" = "go"),
                         every_second = TRUE,
                         return_full = FALSE) {
   # double check dat, needs to be a data frame
@@ -53,6 +53,9 @@ mid_run_avg <- function(dat,
 
   # check the trial_type levels
   check_trial_labels(dat, {{ trial_type }}, trial_labels)
+
+  # saving the stop value
+  stop_value <- trial_labels[["stop"]]
 
   # this does the "heavy-lifting"
   dat <- dat |>

@@ -9,7 +9,7 @@ mid_run_avg(
   participant = id,
   trial_type = trial_type,
   ssd = ssd,
-  stop_value = "stop",
+  trial_labels = c(stop = "stop", go = "go"),
   every_second = TRUE,
   return_full = FALSE
 )
@@ -23,7 +23,7 @@ mid_run_avg(
 
 \item{ssd}{Name of the column containing the current stop signal delay}
 
-\item{stop_value}{prevents silent failing, coding of stop trials}
+\item{trial_labels}{prevents silent failing, coding of stop and go trials}
 
 \item{every_second}{boolean use every second run or use all (full) runs}
 
@@ -43,8 +43,8 @@ of every second run is used (per participant) to compute the average SSD.
 \examples{
 dat <- data.frame(
   id = 1,
-  trial_type = "stop",
-  ssd = rep(c(100, 150, 200, 150, 100), 10)
+  trial_type = rep(c(rep("stop", 5), "go"), 10)
+  ssd = rep(c(100, 150, 200, 150, 100, 100), 10)
 )
 mid_run_avg(dat, participant = id, trial_type = trial_type, ssd = ssd)
 mid_run_avg(dat, participant = id, trial_type = trial_type, ssd = ssd, every_second = FALSE)

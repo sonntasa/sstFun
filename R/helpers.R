@@ -29,8 +29,9 @@ check_cols <- function(cols, dat, call = rlang::caller_env()) {
     return(invisible(NULL))
   }
 
-  esc <- function(x) gsub("}", "}}", gsub("{", "{{", x, fixed = TRUE), fixed = TRUE)
-  msgs <- paste0("{.arg ", names(bad), "} maps to missing column {.val ", esc(bad), "}.")
+  msgs <- paste0(
+    "{.arg ", names(bad), "} maps to missing column {.val {bad[[", seq_along(bad), "]]}}."
+  )
 
   cli::cli_abort(
     c(
@@ -72,7 +73,6 @@ check_logical <- function(x, arg, call = rlang::caller_env()) {
 #'  message identifying the issue.
 #'
 #' @param rt_max The max RT value
-#' @param rt_min The min RT value
 #' @param call The caller env to pass along to the informative error message
 #'
 #' @return `NULL`, invisibly, if the value is valid. Otherwise, the function
@@ -80,15 +80,12 @@ check_logical <- function(x, arg, call = rlang::caller_env()) {
 #'
 #' @keywords internal
 #' @noRd
-check_rt_lims <- function(rt_max, rt_min = NULL, call = rlang::caller_env()) {
+check_rt_lims <- function(rt_max, call = rlang::caller_env()) {
   ok <- function(x) is.numeric(x) && length(x) == 1L && !is.na(x)
-  if (!ok(rt_max) || (!is.null(rt_min) && !ok(rt_min))) {
-    cli::cli_abort("{.arg rt_min} and {.arg rt_max} must be single numbers.", call = call)
+  if (!ok(rt_max)) {
+    cli::cli_abort("{.arg rt_max} must be a single number.", call = call)
   }
-  if (!is.null(rt_min) && rt_min >= rt_max) {
-    cli::cli_abort("{.arg rt_min} must be smaller than {.arg rt_max}.", call = call)
-  }
-  if (rt_max <= 500 || (!is.null(rt_min) && rt_min >= 300)) {
+  if (rt_max <= 500) {
     cli::cli_warn("RT limits look extreme; consider the defaults.", call = call)
   }
   invisible(NULL)
@@ -198,6 +195,7 @@ warn_mid_run <- function(mid_run,
 #' @param corr logical column, `TRUE` if the trial was correct.
 #' @param rt column containing the reaction times.
 #' @param rt_max a single number; go RTs above this value count as slow.
+#' @param go_label prevents silent failing; label of go trials
 #' @param call The caller env to pass along to the informative warning message.
 #'
 #' @return `dat`, ungrouped, with the `rt` column updated. No columns are
@@ -216,9 +214,9 @@ replace_slow_go <- function(dat,
   dat <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::mutate(
-      .slow = {{ trial_type }} == go_label & ({{ rt }} > .env$rt_max | is.na({{ rt }})),
+      .slow = {{ trial_type }} == .env$go_label & ({{ rt }} > .env$rt_max | is.na({{ rt }})),
       .ref = suppressWarnings(
-        max({{ rt }}[!.data$.slow & {{ trial_type }} == go_label & {{ corr }}], na.rm = TRUE)
+        max({{ rt }}[!.data$.slow & {{ trial_type }} == .env$go_label & {{ corr }}], na.rm = TRUE)
       ),
       .ref = dplyr::if_else(is.infinite(.data$.ref), NA_real_, .data$.ref),
       {{ rt }} := dplyr::if_else(.data$.slow, .data$.ref, {{ rt }})
