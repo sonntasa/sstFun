@@ -269,10 +269,10 @@ intSSRT <- function(
   dat_ssrt <- dat |>
     dplyr::group_by({{ participant }}) |>
     dplyr::summarise(
-      p_resp = mean(!{{ corr }}[{{ trial_type }} == .env$trial_type[["stop"]]], na.rm = TRUE),
-      mean_ssd = mean({{ ssd }}[{{ trial_type }} == .env$trial_type[["stop"]]], na.rm = TRUE),
-      n_go_rt = sum(!is.na({{ rt }}[{{ trial_type }} == .env$trial_type[["go"]]])),
-      nth_rt = sort({{ rt }}[{{ trial_type }} == .env$trial_type[["go"]]])[max(1L, round(p_resp * n_go_rt))],
+      p_resp = mean(!{{ corr }}[{{ trial_type }} == .env$trial_labels[["stop"]]], na.rm = TRUE),
+      mean_ssd = mean({{ ssd }}[{{ trial_type }} == .env$trial_labels[["stop"]]], na.rm = TRUE),
+      n_go_rt = sum(!is.na({{ rt }}[{{ trial_type }} == .env$trial_labels[["go"]]])),
+      nth_rt = sort({{ rt }}[{{ trial_type }} == .env$trial_labels[["go"]]])[max(1L, round(p_resp * n_go_rt))],
       .groups = "drop"
     )
   dat_ssrt <-

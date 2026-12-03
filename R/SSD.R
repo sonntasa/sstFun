@@ -47,6 +47,13 @@ mid_run_avg <- function(dat,
     dat = dat
   )
 
+  # are all logical items actually of that type
+  check_logical(every_second, "every_second")
+  check_logical(return_full, "return_full")
+
+  # check the trial_type levels
+  check_trial_labels(dat, {{ trial_type }}, trial_labels)
+
   # this does the "heavy-lifting"
   dat <- dat |>
     dplyr::group_by({{ participant }}) |>

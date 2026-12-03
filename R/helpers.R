@@ -109,9 +109,8 @@ check_rt_lims <- function(rt_max, rt_min = NULL, call = rlang::caller_env()) {
 #' @param dat a data frame with one row per trial. The column given in
 #'  `trial_type` must exist in it (see `check_cols()`).
 #' @param trial_type column containing the trial type.
-#' @param trial_labels a character vector with the labels that have to occur
-#'  in `trial_type`, optionally named (e.g. `c(go = "go", stop = "stop")`).
-#'  Names are ignored.
+#' @param trial_labels a named character vector with the labels that have to occur
+#'  in `trial_type` (e.g. `c(go = "go", stop = "stop")`).
 #' @param call The caller env to pass along to the informative error message.
 #'
 #' @return `NULL`, invisibly, if all labels are present. Otherwise, the
@@ -123,7 +122,19 @@ check_trial_labels <- function(dat,
                                trial_type,
                                trial_labels,
                                call = rlang::caller_env()) {
-  labels_ok <- \(type, label) all(unname(label) %in% as.character(type))
+  structure_ok <- \(labels) all(c("stop", "go") %in% names(labels))
+  labels_ok <- \(type, labels) all(unname(labels) %in% as.character(type))
+
+  if (!structure_ok(trial_labels)) {
+    cli::cli_abort(
+      c("{.arg trial_labels} must be a named character vector.",
+        "x" = "It needs elements named {.val go} and {.val stop}",
+        "i" = "For example: {.code c(go = \"Go\", stop = \"Stop\")}."
+      ),
+      call = call
+    )
+  }
+
   if (!labels_ok(dplyr::pull(dat, {{ trial_type }}), trial_labels)) {
     cli::cli_abort(
       "{.arg trial_type} must contain all values in {.arg trial_labels}.",
