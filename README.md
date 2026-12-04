@@ -15,7 +15,7 @@ simulated data set with known latent variables for testing and teaching.
 # development version (2.0.0, work in progress)
 pak::pak("sonntasa/sstFun")
 
-# CRAN release (1.x)
+# CRAN release (1.0.0)
 install.packages("sstFun")
 ```
 
@@ -27,12 +27,12 @@ install.packages("sstFun")
 
 SSRT is estimated as a go RT minus an SSD estimate:
 
-| Function | Go RT | SSD | Notes |
-|---|---|---|---|
-| `meanSSRT()` | mean go RT | mean SSD | Only appropriate when p(respond \| signal) is close to .5 |
-| `intSSRT()` | *n*th go RT, where *n* = p(respond \| signal) × number of go RTs | mean SSD | Integration method; recommended by the consensus guide |
-| `medSSRT()` | median go RT | mid-run SSD | |
-| `mid_run_avg()` | – | mid-run SSD estimate | Used by the estimators; can be called directly |
+| Function        | Go RT                                                            | SSD                  | Notes                                                     |
+| --------------- | ---------------------------------------------------------------- | -------------------- | --------------------------------------------------------- |
+| `meanSSRT()`    | mean go RT                                                       | mean SSD             | Only appropriate when p(respond \| signal) is close to .5 |
+| `intSSRT()`     | *n*th go RT, where _n_ = p(respond \| signal) × number of go RTs | mean SSD             | Integration method; recommended by the consensus guide    |
+| `medSSRT()`     | median go RT                                                     | mid-run SSD          |                                                           |
+| `mid_run_avg()` | –                                                                | mid-run SSD estimate | Used by the estimators; can be called directly            |
 
 **Integration method.** `intSSRT()` estimates the SSRT from the go RT
 distribution and the probability of responding on stop trials. At
@@ -57,13 +57,13 @@ and the package warns.
 One row per trial, in trial order within each participant. The defaults expect
 these columns; other names can be passed unquoted (see below).
 
-| Column | Content |
-|---|---|
-| `id` | participant identifier |
-| `trial_type` | `"go"` or `"stop"` |
-| `ssd` | stop-signal delay in ms; `NA` on go trials |
-| `rt` | reaction time in ms; `NA` if there was no response |
-| `corr` | logical. Go trials: `TRUE` if the participant responded (`FALSE` is an omission). Stop trials: `TRUE` if the response was inhibited, so `FALSE` means the participant responded |
+| Column       | Content                                                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`         | participant identifier                                                                                                                                                          |
+| `trial_type` | `"go"` or `"stop"`                                                                                                                                                              |
+| `ssd`        | stop-signal delay in ms; `NA` on go trials                                                                                                                                      |
+| `rt`         | reaction time in ms; `NA` if there was no response                                                                                                                              |
+| `corr`       | logical. Go trials: `TRUE` if the participant responded (`FALSE` is an omission). Stop trials: `TRUE` if the response was inhibited, so `FALSE` means the participant responded |
 
 ## Usage
 
@@ -108,14 +108,14 @@ intSSRT(
 
 ### Useful options
 
-| Argument | Effect |
-|---|---|
-| `rt_max` | go RTs slower than this value (ms) count as slow |
-| `replace_slow` | replace slow and missing go RTs (default `TRUE`) |
-| `mid_run` | use the mid-run SSD estimate (default: the conventional choice for each method) |
-| `err_exc` | `meanSSRT()` only: exclude incorrect go trials |
-| `return_full` | return all components of the estimate |
-| `every_second` | `mid_run_avg()`: use every second run (default) or all runs |
+| Argument       | Effect                                                                          |
+| -------------- | ------------------------------------------------------------------------------- |
+| `rt_max`       | go RTs slower than this value (ms) count as slow                                |
+| `replace_slow` | replace slow and missing go RTs (default `TRUE`)                                |
+| `mid_run`      | use the mid-run SSD estimate (default: the conventional choice for each method) |
+| `err_exc`      | `meanSSRT()` only: exclude incorrect go trials                                  |
+| `return_full`  | return all components of the estimate                                           |
+| `every_second` | `mid_run_avg()`: use every second run (default) or all runs                     |
 
 The package warns when a method is combined with an SSD estimate it is not
 conventionally used with, or when slow-trial replacement is switched off. These
@@ -147,14 +147,14 @@ guide.
 
 ## References
 
-Levitt, H. (1971). Transformed up-down methods in psychoacoustics. *The Journal
-of the Acoustical Society of America, 49*(2B), 467–477.
+Levitt, H. (1971). Transformed up-down methods in psychoacoustics. _The Journal
+of the Acoustical Society of America, 49_(2B), 467–477.
 
 Verbruggen, F., Aron, A. R., Band, G. P., Beste, C., Bissett, P. G., Brockett,
 A. T., ... Boehler, C. N. (2019). A consensus guide to capturing the ability to
-inhibit actions and impulsive behaviors in the stop-signal task. *eLife, 8*,
+inhibit actions and impulsive behaviors in the stop-signal task. _eLife, 8_,
 e46323.
 
 Wetherill, G. B., & Levitt, H. (1965). Sequential estimation of points on a
-psychometric function. *British Journal of Mathematical and Statistical
-Psychology, 18*(1), 1–10.
+psychometric function. _British Journal of Mathematical and Statistical
+Psychology, 18_(1), 1–10.
