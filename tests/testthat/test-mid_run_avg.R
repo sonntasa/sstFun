@@ -5,7 +5,6 @@
 # run 4 -> 225, run 5 -> NA (no following extremum).
 #   every_second = TRUE : runs 2, 4        -> mean(150, 225) = 187.5, 2 runs
 #   every_second = FALSE: runs 2, 3, 4     -> mean(150, 200, 225), 3 runs
-# These values pin the CURRENT convention; check them against the literature.
 
 est <- function(dat, ...) {
   mid_run_avg(dat, participant = id, trial_type = trial_type, ssd = ssd, ...)

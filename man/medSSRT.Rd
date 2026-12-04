@@ -55,7 +55,7 @@ returned.}
 }
 \value{
 a dataframe containing the id, an estimate of the SSRT. If
-return_full is set: nth reaction time, used to compute the SSRT, the mean
+return_full is set: the median RT, used to compute the SSRT, the mean
 Stop Signal delay, the p(response | signal), the mid-run estimate of the
 SSD, the number of runs that went into the estimation of the SSD and
 the estimated SSRT.
@@ -75,6 +75,6 @@ dat <- data.frame(
 )
 medSSRT(dat,
   participant = id, trial_type = trial_type, corr = corr,
-  ssd = ssd, rt = rt, mid_run = FALSE
+  ssd = ssd, rt = rt
 )
 }

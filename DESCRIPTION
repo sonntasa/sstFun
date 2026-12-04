@@ -17,9 +17,11 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: cli, dplyr, utils, rlang
+Imports: cli, dplyr (>= 1.1.0), utils, rlang, stats
 URL: https://github.com/sonntasa/sstFun
 Suggests: 
-    testthat (>= 3.0.0)
+    testthat (>= 3.2.0)
 Config/testthat/edition: 3
 LazyData: true
+BugReports: https://github.com/sonntasa/sstFun/issues
+Language: en-US

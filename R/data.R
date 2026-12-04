@@ -61,13 +61,6 @@
 #'     every trial. Equals `rt` before rounding whenever a response occurred.}
 #'   \item{ssrt_true}{**latent.** Stop latency in ms, drawn on every trial; only
 #'     relevant on stop trials.}
-#' }#'
-#'  Latent variables (simulation internals, not observable in real data):
-#' \describe{
-#'   \item{go_rt}{latent go finishing time in ms (unrounded), drawn on every
-#'     trial. Equals `rt` before rounding whenever a response occurred.}
-#'   \item{ssrt_true}{latent stop latency in ms, drawn on every trial; only
-#'     relevant on stop trials.}
 #' }
 #'
 #' @source Simulated; see \url{https://github.com/sonntasa/sstFun/blob/main/data-raw/sst_example.R}
