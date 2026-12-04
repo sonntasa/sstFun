@@ -67,7 +67,7 @@
 #'     relevant on stop trials.}
 #' }
 #'
-#' @source Simulated; see \url{https://github.com/sonntasa/sonntasa/blob/stable/data-raw/sst_example.R}
+#' @source Simulated; see \url{https://github.com/sonntasa/sstFun/blob/main/data-raw/sst_example.R}
 #'
 #' @seealso [meanSSRT()], [intSSRT()], [medSSRT()], [mid_run_avg()]
 #'

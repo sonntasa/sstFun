@@ -30,7 +30,7 @@ relevant on stop trials.}
 }
 }
 \source{
-Simulated; see \code{data-raw/sst_example.R} for the code and the seed.
+Simulated; see \url{https://github.com/sonntasa/sonntasa/blob/stable/data-raw/sst_example.R}
 }
 \usage{
 sst_example
