@@ -15,7 +15,7 @@ simulated data set with known latent variables for testing and teaching.
 # development version (2.0.0, work in progress)
 pak::pak("sonntasa/sstFun")
 
-# CRAN release (1.0.0)
+# CRAN release (2.0.0)
 install.packages("sstFun")
 ```
 
