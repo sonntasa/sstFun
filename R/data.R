@@ -43,9 +43,9 @@
 #'  more appropriate benchmark when evaluating the estimate of one participant;
 #'  see the examples.
 #'
-#' @format A data frame with 5760 rows and 8 variables.
-#'
-#'  Observed data:
+#' @format A data frame with 5760 rows and 8 variables. The first six columns
+#'  are observed data. `go_rt` and `ssrt_true` are latent simulation variables
+#'  that cannot be observed in real data.
 #' \describe{
 #'   \item{id}{participant identifier (integer, 1 to 12).}
 #'   \item{trl}{trial number within participant. Rows are in trial order, which
@@ -57,8 +57,11 @@
 #'   \item{corr}{logical. On go trials `TRUE` if the participant responded
 #'     (`FALSE` is an omission). On stop trials `TRUE` if the response was
 #'     successfully inhibited, so `FALSE` means the participant responded.}
-#' }
-#'
+#'   \item{go_rt}{**latent.** Go finishing time in ms (unrounded), drawn on
+#'     every trial. Equals `rt` before rounding whenever a response occurred.}
+#'   \item{ssrt_true}{**latent.** Stop latency in ms, drawn on every trial; only
+#'     relevant on stop trials.}
+#' }#'
 #'  Latent variables (simulation internals, not observable in real data):
 #' \describe{
 #'   \item{go_rt}{latent go finishing time in ms (unrounded), drawn on every
