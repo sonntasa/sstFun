@@ -19,7 +19,7 @@
 #' @examples
 #' dat <- data.frame(
 #'   id = 1,
-#'   trial_type = rep(c(rep("stop", 5), "go"), 10)
+#'   trial_type = rep(c(rep("stop", 5), "go"), 10),
 #'   ssd = rep(c(100, 150, 200, 150, 100, 100), 10)
 #' )
 #' mid_run_avg(dat, participant = id, trial_type = trial_type, ssd = ssd)
