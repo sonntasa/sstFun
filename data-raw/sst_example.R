@@ -31,7 +31,7 @@ simulate_sst <- function(n_go = 360,
   dat <- data.frame(
     trl        = seq_len(n),
     go_rt      = rnorm(n = n, mean = mu_go_rt, sd = sd_go_rt) + rexp(n = n, rate = 1 / tau_go_rt),
-    ssrt_true  = rnorm(n = n, mean = mu_ssrt_true, sd = sd_ssrt_true),
+    ssrt_true  = rnorm(1, mean = mu_ssrt_true, sd = sd_ssrt_true),
     trial_type = sample(rep(c("stop", "go"), c(n_stop, n_go))),
     ssd        = NA_real_,
     corr       = NA

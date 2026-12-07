@@ -1,3 +1,8 @@
+# sstFun 2.0.1
+
+A mistake in the simulation of the stop signal task data was corrected. The package now assumes a constant true SSRT
+per participant (in-line with the race model) instead of having trial level variation in the simulated data.
+
 # sstFun 2.0.0
 
 This is a major release with breaking changes. Code written for 1.0.0 needs to be
